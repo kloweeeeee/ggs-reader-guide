@@ -25,6 +25,25 @@
   --forest-light: #4a7a5a;
 }
 
+/* ── DARK MODE ── */
+html.dark {
+  --bg: #1a1510;
+  --paper: #231e16;
+  --parchment: #2a2418;
+  --ink: #e8dcc8;
+  --ink-light: #d4c8a8;
+  --ink-muted: #a09070;
+  --ink-faint: #7a6c50;
+  --terra: #c4624a;
+  --terra-light: #e07860;
+  --terra-pale: #3a2520;
+  --gold: #d4b060;
+  --gold-light: #e8cc80;
+  --gold-pale: #3a3018;
+  --forest: #5a9a6a;
+  --forest-light: #7aba8a;
+}
+
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 html { scroll-behavior: smooth; }
@@ -37,6 +56,19 @@ body {
   line-height: 1.85;
   font-size: 17px;
   -webkit-font-smoothing: antialiased;
+  transition: background 0.4s ease, color 0.4s ease;
+}
+
+/* ── PROGRESS BAR ── */
+.progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--terra), var(--gold));
+  z-index: 200;
+  transition: width 0.1s linear;
+  box-shadow: 0 0 8px rgba(160,120,48,0.4);
 }
 
 /* ── NAV ── */
@@ -53,6 +85,10 @@ nav {
   backdrop-filter: blur(12px);
   border-bottom: 1px solid rgba(140,58,42,0.15);
   transition: all 0.3s ease;
+}
+html.dark nav {
+  background: rgba(26,21,16,0.92);
+  border-bottom-color: rgba(196,98,74,0.15);
 }
 nav .logo {
   font-family: 'Noto Serif SC', serif;
@@ -71,6 +107,7 @@ nav ol {
   display: flex;
   gap: 2rem;
   list-style: none;
+  align-items: center;
 }
 nav ol a {
   text-decoration: none;
@@ -80,6 +117,157 @@ nav ol a {
   transition: color 0.2s;
 }
 nav ol a:hover { color: var(--terra); }
+
+/* ── NAV CONTROLS ── */
+.nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.reading-pct {
+  font-size: 0.65rem;
+  color: var(--ink-faint);
+  letter-spacing: 0.08em;
+  min-width: 36px;
+  text-align: right;
+  transition: color 0.3s;
+}
+.reading-pct.active { color: var(--gold); }
+.theme-toggle, .reading-toggle {
+  background: none;
+  border: 1px solid var(--ink-faint);
+  color: var(--ink-muted);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  transition: all 0.3s ease;
+  position: relative;
+}
+.theme-toggle:hover, .reading-toggle:hover {
+  border-color: var(--terra);
+  color: var(--terra);
+  transform: scale(1.1);
+}
+
+/* ── READING TRACKER PANEL ── */
+.reading-panel {
+  position: fixed;
+  top: 60px;
+  right: 0;
+  width: 300px;
+  max-height: calc(100vh - 60px);
+  background: var(--paper);
+  border-left: 1px solid rgba(140,58,42,0.15);
+  border-bottom: 1px solid rgba(140,58,42,0.15);
+  padding: 1.5rem;
+  z-index: 99;
+  transform: translateX(100%);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow-y: auto;
+}
+.reading-panel.open { transform: translateX(0); }
+.reading-panel h4 {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.9rem;
+  color: var(--ink);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.reading-panel .panel-bar {
+  width: 100%;
+  height: 4px;
+  background: var(--parchment);
+  border-radius: 2px;
+  margin-bottom: 1.25rem;
+  overflow: hidden;
+}
+.reading-panel .panel-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--terra), var(--gold));
+  transition: width 0.5s ease;
+  border-radius: 2px;
+}
+.reading-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid rgba(140,58,42,0.08);
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.reading-check:hover { opacity: 0.8; }
+.reading-check input[type="checkbox"] {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--ink-faint);
+  border-radius: 2px;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-top: 2px;
+  transition: all 0.2s ease;
+  position: relative;
+}
+.reading-check input[type="checkbox"]:checked {
+  background: var(--terra);
+  border-color: var(--terra);
+}
+.reading-check input[type="checkbox"]:checked::after {
+  content: '✓';
+  position: absolute;
+  top: -1px;
+  left: 2px;
+  color: white;
+  font-size: 12px;
+}
+.reading-check .check-label {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+.reading-check input[type="checkbox"]:checked + .check-label {
+  text-decoration: line-through;
+  color: var(--ink-faint);
+}
+
+/* ── BACK TO TOP ── */
+.back-to-top {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  width: 44px;
+  height: 44px;
+  background: var(--ink);
+  color: var(--gold);
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.4s ease;
+  z-index: 90;
+}
+.back-to-top.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.back-to-top:hover {
+  background: var(--gold);
+  color: var(--ink);
+  transform: translateY(-3px);
+}
 
 /* ── HERO ── */
 .hero {
@@ -191,6 +379,7 @@ nav ol a:hover { color: var(--terra); }
   text-transform: uppercase;
   animation: fadeUp 0.8s ease forwards 1.4s;
   opacity: 0;
+  cursor: pointer;
 }
 .hero .scroll-hint .arrow {
   width: 1px;
@@ -271,7 +460,6 @@ p {
 /* ── CORE QUESTION ── */
 .section-question {
   background: var(--ink);
-  padding: 8rem 2rem;
 }
 .section-question h2 {
   color: var(--paper);
@@ -286,6 +474,27 @@ p {
   border-radius: 2px;
   padding: 2.5rem;
   margin: 2rem 0;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+.q-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(160,120,48,0.05), transparent);
+  transition: left 0.6s ease;
+}
+.q-card:hover::after {
+  left: 100%;
+}
+.q-card:hover {
+  border-color: var(--gold);
+  transform: translateX(6px);
 }
 .q-card .num {
   font-family: 'Noto Serif SC', serif;
@@ -314,6 +523,66 @@ p {
   text-align: center;
 }
 .thesis-diagram svg { max-width: 100%; }
+
+/* ── FRAMEWORK FLOW - INTERACTIVE ── */
+.flow-node {
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+}
+.flow-node:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 30px rgba(28,18,8,0.15);
+}
+.flow-node.active-node {
+  transform: translateY(-4px);
+  box-shadow: 0 0 0 2px var(--terra), 0 8px 30px rgba(28,18,8,0.15);
+}
+
+/* ── FLOW NODE TOOLTIP ── */
+.flow-tooltip {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--ink);
+  color: var(--paper);
+  padding: 1.25rem 2rem;
+  border-radius: 4px;
+  border: 1px solid var(--gold);
+  font-size: 0.85rem;
+  z-index: 150;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  max-width: 500px;
+  text-align: center;
+}
+.flow-tooltip.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.flow-tooltip .tt-title {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  color: var(--gold);
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
+}
+.flow-tooltip .tt-body {
+  color: rgba(250,247,240,0.75);
+  line-height: 1.7;
+}
+.flow-tooltip .tt-close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.75rem;
+  cursor: pointer;
+  color: var(--ink-faint);
+  font-size: 1rem;
+  transition: color 0.2s;
+}
+.flow-tooltip .tt-close:hover { color: var(--gold); }
 
 /* ── CONTRAST CARDS ── */
 .unorthodox { background: var(--paper); }
@@ -361,6 +630,9 @@ p {
   border-radius: 1px;
 }
 
+/* ── CONTRAST CARDS ── */
+.section-counter { background: var(--paper); }
+
 /* ── BLUEPRINT / TOC ── */
 .section-blueprint { background: var(--bg); }
 .timeline {
@@ -379,8 +651,11 @@ p {
 }
 .timeline-item {
   position: relative;
-  margin-bottom: 3rem;
+  margin-bottom: 1rem;
   padding-left: 1.5rem;
+  border: 1px solid transparent;
+  transition: all 0.3s ease;
+  cursor: pointer;
 }
 .timeline-item::before {
   content: '';
@@ -393,6 +668,14 @@ p {
   background: var(--terra);
   border: 2px solid var(--bg);
   outline: 1px solid var(--terra);
+  transition: all 0.3s ease;
+  z-index: 2;
+}
+.timeline-item:hover::before,
+.timeline-item.expanded::before {
+  background: var(--gold);
+  outline-color: var(--gold);
+  transform: scale(1.3);
 }
 .timeline-item .year {
   font-family: 'Noto Serif SC', serif;
@@ -406,9 +689,39 @@ p {
   margin-top: 0;
   font-size: 1.05rem;
 }
-.timeline-item p {
+.timeline-item .tl-summary {
   font-size: 0.9rem;
   margin-bottom: 0.5rem;
+}
+
+/* Collapsible detail */
+.timeline-item .tl-detail {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+  opacity: 0;
+}
+.timeline-item.expanded .tl-detail {
+  max-height: 400px;
+  opacity: 1;
+}
+.timeline-item .tl-toggle {
+  font-size: 0.7rem;
+  color: var(--ink-faint);
+  letter-spacing: 0.1em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.5rem;
+  transition: color 0.2s;
+}
+.timeline-item:hover .tl-toggle { color: var(--terra); }
+.timeline-item .tl-toggle .toggle-arrow {
+  display: inline-block;
+  transition: transform 0.3s ease;
+}
+.timeline-item.expanded .tl-toggle .toggle-arrow {
+  transform: rotate(180deg);
 }
 .timeline-item .keywords {
   display: flex;
@@ -424,6 +737,13 @@ p {
   color: var(--ink-muted);
   letter-spacing: 0.06em;
   border-radius: 1px;
+  cursor: default;
+  transition: all 0.2s ease;
+}
+.kw:hover {
+  background: var(--terra-pale);
+  border-color: var(--terra);
+  color: var(--terra);
 }
 
 /* ── QUOTES ── */
@@ -441,6 +761,12 @@ p {
   border-left: 3px solid var(--gold);
   padding: 1.75rem;
   position: relative;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.quote-card:hover {
+  background: rgba(250,247,240,0.08);
+  transform: translateX(4px);
 }
 .quote-card::before {
   content: '"';
@@ -474,6 +800,18 @@ p {
   color: rgba(200,180,150,0.6);
   margin-top: 0.3rem;
 }
+.quote-card .copy-hint {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  font-size: 0.6rem;
+  color: rgba(200,180,150,0.25);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: color 0.2s;
+}
+.quote-card:hover .copy-hint { color: rgba(200,180,150,0.6); }
+.quote-card.copied .copy-hint { color: var(--gold); }
 
 /* ── FRAMEWORK ── */
 .section-framework { background: var(--parchment); }
@@ -523,26 +861,187 @@ p {
 .fn4 { background: #a89868; color: var(--paper); }
 .fn5 { background: var(--terra); color: var(--paper); }
 
+html.dark .fn1 { background: #3a3228; }
+html.dark .fn2 { background: #3a3528; }
+html.dark .fn3 { background: #3a3828; }
+html.dark .fn4 { background: #4a4530; }
+html.dark .fn5 { background: #5a2a20; }
+
+/* ── WORLD MAP ── */
+.section-map { background: var(--ink); padding: 6rem 2rem; overflow: hidden; }
+.section-map h2 { color: var(--paper); }
+.section-map p { color: rgba(250,247,240,0.55); }
+.section-map .divider { background: var(--gold); }
+
+.map-wrapper {
+  position: relative;
+  max-width: 1100px;
+  margin: 2.5rem auto 0;
+  background: rgba(250,247,240,0.03);
+  border: 1px solid rgba(160,120,48,0.2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.map-wrapper svg { display: block; width: 100%; height: auto; }
+
+/* continent fills */
+.continent { fill: rgba(250,247,240,0.08); stroke: rgba(200,180,150,0.15); stroke-width: 0.8; transition: fill 0.3s; }
+.continent:hover { fill: rgba(250,247,240,0.14); }
+.continent.fertile { fill: rgba(160,120,48,0.15); }
+.continent.fertile:hover { fill: rgba(160,120,48,0.25); }
+
+/* axis lines */
+.axis-ew { stroke: var(--terra-light); stroke-width: 1.5; stroke-dasharray: 6 3; fill: none; opacity: 0.7; }
+.axis-ns { stroke: var(--gold); stroke-width: 1.2; stroke-dasharray: 4 3; fill: none; opacity: 0.5; }
+
+/* map markers */
+.map-marker { cursor: pointer; }
+.map-marker .dot {
+  fill: var(--terra-light);
+  stroke: var(--paper);
+  stroke-width: 1;
+  transition: all 0.3s ease;
+}
+.map-marker:hover .dot,
+.map-marker.active .dot {
+  fill: var(--gold-light);
+  r: 7;
+  stroke-width: 2;
+}
+.map-marker .pulse {
+  fill: none;
+  stroke: var(--terra-light);
+  stroke-width: 1;
+  opacity: 0;
+}
+.map-marker .pulse.anim {
+  animation: markerPulse 2s ease-out infinite;
+}
+@keyframes markerPulse {
+  0% { r: 4; opacity: 0.6; }
+  100% { r: 18; opacity: 0; }
+}
+.map-marker .m-label {
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 7.5px;
+  fill: rgba(250,247,240,0.6);
+  letter-spacing: 0.5px;
+  pointer-events: none;
+  transition: fill 0.3s;
+}
+.map-marker:hover .m-label,
+.map-marker.active .m-label {
+  fill: var(--gold-light);
+  font-weight: 700;
+}
+
+/* map legend */
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  justify-content: center;
+  margin-top: 1.5rem;
+  padding: 1rem;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.7rem;
+  color: rgba(200,180,150,0.5);
+  letter-spacing: 0.06em;
+}
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* map info panel */
+.map-info {
+  margin-top: 1.5rem;
+  background: rgba(250,247,240,0.04);
+  border: 1px solid rgba(160,120,48,0.25);
+  border-radius: 4px;
+  padding: 1.5rem 2rem;
+  min-height: 80px;
+  transition: all 0.4s ease;
+}
+.map-info .info-title {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--gold);
+  margin-bottom: 0.5rem;
+}
+.map-info .info-body {
+  font-size: 0.88rem;
+  color: rgba(250,247,240,0.65);
+  line-height: 1.7;
+}
+.map-info .info-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+}
+.map-info .info-tag {
+  font-size: 0.65rem;
+  padding: 0.15rem 0.5rem;
+  background: rgba(139,58,42,0.2);
+  border: 1px solid rgba(196,98,74,0.3);
+  color: var(--terra-light);
+  border-radius: 2px;
+  letter-spacing: 0.04em;
+}
+.map-info .info-placeholder {
+  color: rgba(200,180,150,0.3);
+  font-size: 0.8rem;
+  text-align: center;
+  padding: 0.5rem;
+  letter-spacing: 0.1em;
+}
+
 /* ── COUNTERINTUITIVE ── */
 .counter-list { margin-top: 3rem; }
 .counter-item {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.5rem;
   margin-bottom: 2rem;
   padding: 1.5rem;
   border: 1px solid rgba(140,58,42,0.15);
   background: var(--paper);
+  cursor: pointer;
+}
+.counter-item .counter-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+.counter-item .wrong, .counter-item .right {
+  padding: 1.25rem;
+  border-radius: 2px;
+  transition: all 0.4s ease;
 }
 .counter-item .wrong {
-  padding: 1.25rem;
   background: rgba(139,58,42,0.06);
   border: 1px solid rgba(139,58,42,0.2);
 }
 .counter-item .right {
-  padding: 1.25rem;
   background: rgba(42,74,56,0.06);
   border: 1px solid rgba(42,74,56,0.2);
+}
+.counter-item.flipped .wrong {
+  opacity: 0.35;
+  transform: scale(0.97);
+  filter: grayscale(0.3);
+}
+.counter-item.flipped .right {
+  background: rgba(42,74,56,0.12);
+  border-width: 2px;
+  border-color: rgba(42,74,56,0.4);
+  box-shadow: 0 0 24px rgba(42,74,56,0.12);
+  transform: scale(1.02);
 }
 .counter-item .label {
   font-size: 0.65rem;
@@ -552,6 +1051,17 @@ p {
 .counter-item .wrong .label { color: var(--terra); }
 .counter-item .right .label { color: var(--forest); }
 .counter-item p { font-size: 0.9rem; margin: 0; }
+.counter-item .flip-hint {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-size: 0.65rem;
+  color: var(--ink-faint);
+  letter-spacing: 0.1em;
+  margin-top: 0.5rem;
+  transition: color 0.2s;
+  cursor: pointer;
+}
+.counter-item:hover .flip-hint { color: var(--terra); }
 
 /* ── CLOSING ── */
 .section-closing {
@@ -588,6 +1098,29 @@ p {
   color: var(--ink);
 }
 
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 3rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--ink);
+  color: var(--gold);
+  padding: 0.75rem 1.5rem;
+  border-radius: 4px;
+  border: 1px solid var(--gold);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  z-index: 300;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
 /* ── FOOTER ── */
 footer {
   background: var(--ink);
@@ -617,20 +1150,35 @@ footer {
 /* ── RESPONSIVE ── */
 @media (max-width: 768px) {
   nav ol { display: none; }
-  .counter-item { grid-template-columns: 1fr; }
+  .counter-item .counter-inner { grid-template-columns: 1fr; }
   .framework-flow { flex-direction: column; }
   .flow-arrow { transform: rotate(90deg); padding: 0.25rem 0; }
+  .reading-panel { width: 260px; }
+  .nav-controls .reading-pct { display: none; }
 }
 
 /* ── PRINT ── */
 @media print {
-  nav, .hero .scroll-hint { display: none; }
+  nav, .hero .scroll-hint, .progress-bar, .back-to-top, .reading-panel { display: none; }
   .hero { min-height: auto; padding: 4rem 2rem; }
   section { padding: 3rem 1rem; }
 }
 </style>
 </head>
 <body>
+
+<!-- PROGRESS BAR -->
+<div class="progress-bar" id="progressBar" style="width: 0%"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- FLOW TOOLTIP -->
+<div class="flow-tooltip" id="flowTooltip">
+  <div class="tt-close" onclick="closeFlowTooltip()">&times;</div>
+  <div class="tt-title" id="ttTitle"></div>
+  <div class="tt-body" id="ttBody"></div>
+</div>
 
 <!-- NAV -->
 <nav>
@@ -643,10 +1191,51 @@ footer {
     <a href="#blueprint">全貌蓝图</a>
     <a href="#quotes">金句</a>
   </ol>
+  <div class="nav-controls">
+    <span class="reading-pct" id="readingPct">0%</span>
+    <button class="reading-toggle" id="readingToggle" title="阅读进度">&#9776;</button>
+    <button class="theme-toggle" id="themeToggle" title="切换主题">&#9790;</button>
+  </div>
 </nav>
 
+<!-- READING PANEL -->
+<div class="reading-panel" id="readingPanel">
+  <h4>&#128218; 阅读打卡</h4>
+  <div class="panel-bar">
+    <div class="panel-bar-fill" id="panelBarFill" style="width: 0%"></div>
+  </div>
+  <label class="reading-check">
+    <input type="checkbox" data-section="question">
+    <span class="check-label">核心问题 — 为什么是欧亚人征服了其他人？</span>
+  </label>
+  <label class="reading-check">
+    <input type="checkbox" data-section="thesis">
+    <span class="check-label">核心论点 — 地理而非人种决定命运</span>
+  </label>
+  <label class="reading-check">
+    <input type="checkbox" data-section="counter">
+    <span class="check-label">反常识 — 这本书摧毁了什么常识</span>
+  </label>
+  <label class="reading-check">
+    <input type="checkbox" data-section="insights">
+    <span class="check-label">洞察 — 那些令人不安的洞察</span>
+  </label>
+  <label class="reading-check">
+    <input type="checkbox" data-section="blueprint">
+    <span class="check-label">全书蓝图 — 19章全景地图</span>
+  </label>
+  <label class="reading-check">
+    <input type="checkbox" data-section="quotes">
+    <span class="check-label">金句摘录</span>
+  </label>
+  <label class="reading-check">
+    <input type="checkbox" data-section="closing">
+    <span class="check-label">总结 — 读完这本书你的历史观会重置</span>
+  </label>
+</div>
+
 <!-- HERO -->
-<section class="hero">
+<section class="hero" id="hero-section">
   <div class="hero-grid"></div>
   <div class="eyebrow">Reader's Guide · 阅读导航</div>
   <h1>枪炮、<span>病菌</span>与钢铁</h1>
@@ -655,7 +1244,7 @@ footer {
   <div class="hero-quote">
     不同民族的历史遵循不同的道路前进，其原因不是民族自身的差异，而是民族的环境的差异。
   </div>
-  <div class="scroll-hint">
+  <div class="scroll-hint" onclick="document.getElementById('question').scrollIntoView({behavior:'smooth'})">
     <div class="arrow"></div>
     scroll
   </div>
@@ -671,15 +1260,15 @@ footer {
       这不是一个关于技术的问题，而是关于<strong style="color: var(--gold-light);">权力与平等</strong>的问题。
     </p>
 
-    <div class="q-card reveal">
+    <div class="q-card reveal" onclick="this.classList.toggle('expanded')">
       <div class="num">01</div>
       <p>如果人类的某些群体在大约公元1500年时在技术上领先，为什么他们没有在13000年前领先——例如在公元前11000年他们已经散布到全球各处的时候？</p>
     </div>
-    <div class="q-card reveal reveal-delay-1">
+    <div class="q-card reveal reveal-delay-1" onclick="this.classList.toggle('expanded')">
       <div class="num">02</div>
       <p>为什么这种技术差距没有在更早的时候发生？食物生产——从狩猎采集向农业的转变——是必需的先决条件。但为什么有些地区发展出了食物生产，而有些地区没有？</p>
     </div>
-    <div class="q-card reveal reveal-delay-2">
+    <div class="q-card reveal reveal-delay-2" onclick="this.classList.toggle('expanded')">
       <div class="num">03</div>
       <p>为什么食物生产的地理差异导致了技术和政治权力的差异？粮食生产高的地区，人口密度更高，人口密集带来疾病、免疫、等级社会、武器装备，以及与欧亚大陆其他文明的竞争性交流。</p>
     </div>
@@ -754,7 +1343,7 @@ footer {
     </div>
 
     <div class="framework-flow reveal">
-      <div class="flow-node fn1">
+      <div class="flow-node fn1" data-flow="0">
         <svg class="node-icon" width="36" height="36" viewBox="0 0 36 36" fill="none">
           <circle cx="18" cy="18" r="16" stroke="#7a5c3e" stroke-width="1.5"/>
           <path d="M18 8 C12 14, 10 18, 18 26 C26 18, 24 14, 18 8Z" fill="#8b3a2a" opacity="0.6"/>
@@ -764,7 +1353,7 @@ footer {
         <div class="node-desc">可驯化植物<br>+ 可驯化动物</div>
       </div>
       <div class="flow-arrow">→</div>
-      <div class="flow-node fn2">
+      <div class="flow-node fn2" data-flow="1">
         <svg class="node-icon" width="36" height="36" viewBox="0 0 36 36" fill="none">
           <rect x="8" y="20" width="4" height="10" fill="#7a5c3e"/>
           <rect x="14" y="14" width="4" height="16" fill="#7a5c3e"/>
@@ -775,7 +1364,7 @@ footer {
         <div class="node-desc">养活非农民<br>人口增长</div>
       </div>
       <div class="flow-arrow">→</div>
-      <div class="flow-node fn3">
+      <div class="flow-node fn3" data-flow="2">
         <svg class="node-icon" width="36" height="36" viewBox="0 0 36 36" fill="none">
           <path d="M8 28 L18 8 L28 28Z" stroke="#7a5c3e" stroke-width="1.5" fill="none"/>
           <line x1="18" y1="8" x2="18" y2="28" stroke="#7a5c3e" stroke-width="1"/>
@@ -785,7 +1374,7 @@ footer {
         <div class="node-desc">文字·冶金<br>航海·战争</div>
       </div>
       <div class="flow-arrow">→</div>
-      <div class="flow-node fn4">
+      <div class="flow-node fn4" data-flow="3">
         <svg class="node-icon" width="36" height="36" viewBox="0 0 36 36" fill="none">
           <circle cx="18" cy="18" r="14" stroke="#a07830" stroke-width="1.5" fill="none"/>
           <path d="M12 18 Q18 10, 24 18 Q18 26, 12 18" fill="#8b3a2a" opacity="0.5"/>
@@ -794,7 +1383,7 @@ footer {
         <div class="node-desc">密集人口<br>驯化动物来源</div>
       </div>
       <div class="flow-arrow">→</div>
-      <div class="flow-node fn5">
+      <div class="flow-node fn5" data-flow="4">
         <svg class="node-icon" width="36" height="36" viewBox="0 0 36 36" fill="none">
           <path d="M18 4 L22 14 L32 14 L24 20 L27 30 L18 24 L9 30 L12 20 L4 14 L14 14Z" fill="none" stroke="#faf7f0" stroke-width="1.5"/>
         </svg>
@@ -805,52 +1394,210 @@ footer {
   </div>
 </section>
 
+<!-- WORLD MAP -->
+<section class="section-map" id="worldmap">
+  <div class="container">
+    <div class="chapter-mark" style="color: var(--gold);">Geographic Canvas</div>
+    <h2>文明命运的<span style="color: var(--gold);">地理棋盘</span></h2>
+    <p>点击地图上的标记，理解为什么不同大陆走上了截然不同的文明道路。红色虚线为欧亚大陆东西轴线，金色虚线为美洲/非洲南北轴线。</p>
+    <div class="divider"></div>
+
+    <div class="map-wrapper">
+      <svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg">
+        <!-- Grid background -->
+        <defs>
+          <pattern id="mapGrid" width="25" height="25" patternUnits="userSpaceOnUse">
+            <path d="M 25 0 L 0 0 0 25" fill="none" stroke="rgba(160,120,48,0.06)" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+        <rect width="1000" height="500" fill="url(#mapGrid)"/>
+
+        <!-- Continents (simplified polygons) -->
+        <!-- Eurasia -->
+        <path class="continent" d="M 120,80 L 160,65 L 210,60 L 260,58 L 310,62 L 350,70 L 380,68 L 420,72 L 460,78 L 500,80 L 540,82 L 580,90 L 620,95 L 660,100 L 700,108 L 730,115 L 760,125 L 790,135 L 810,148 L 830,162 L 850,178 L 855,195 L 840,210 L 820,218 L 800,225 L 775,230 L 750,228 L 730,222 L 700,215 L 670,205 L 640,195 L 610,190 L 580,192 L 555,200 L 530,195 L 500,185 L 470,175 L 440,170 L 410,175 L 380,180 L 350,185 L 320,188 L 290,190 L 260,192 L 230,188 L 200,182 L 175,175 L 155,165 L 140,155 L 125,140 L 115,125 L 108,110 L 110,95 Z"/>
+        <!-- China highlighted region -->
+        <path class="continent fertile" d="M 700,108 L 730,115 L 760,125 L 790,135 L 810,148 L 830,162 L 850,178 L 855,195 L 840,210 L 820,218 L 800,225 L 775,230 L 750,228 L 730,222 L 700,215 L 680,200 L 670,180 L 680,160 L 685,140 L 690,120 Z"/>
+
+        <!-- Africa -->
+        <path class="continent" d="M 330,210 L 355,205 L 380,208 L 410,215 L 435,225 L 455,240 L 470,260 L 478,285 L 480,310 L 475,335 L 465,355 L 450,370 L 430,380 L 410,385 L 390,378 L 375,365 L 362,348 L 350,325 L 340,300 L 335,275 L 332,250 L 330,230 Z"/>
+
+        <!-- North America -->
+        <path class="continent" d="M 50,70 L 80,60 L 120,55 L 155,60 L 180,72 L 195,90 L 200,112 L 195,135 L 185,155 L 170,170 L 155,185 L 145,200 L 140,218 L 148,230 L 155,235 L 148,242 L 135,238 L 120,228 L 108,215 L 98,198 L 88,178 L 80,158 L 72,138 L 65,118 L 58,98 L 52,82 Z"/>
+        <!-- Central America -->
+        <path class="continent" d="M 145,200 L 155,195 L 165,200 L 170,215 L 168,228 L 160,235 L 155,235 L 148,230 L 145,218 Z"/>
+
+        <!-- South America -->
+        <path class="continent" d="M 168,248 L 185,242 L 205,248 L 220,260 L 232,280 L 238,305 L 236,330 L 228,355 L 215,375 L 200,390 L 185,395 L 172,388 L 162,372 L 155,350 L 152,325 L 153,300 L 158,275 L 162,258 Z"/>
+
+        <!-- Australia -->
+        <path class="continent" d="M 780,320 L 810,310 L 840,315 L 865,328 L 878,348 L 880,370 L 872,390 L 855,400 L 830,405 L 805,400 L 785,388 L 772,370 L 768,348 L 772,332 Z"/>
+
+        <!-- Japan -->
+        <path class="continent fertile" d="M 860,135 L 868,130 L 875,135 L 878,148 L 875,162 L 868,168 L 860,162 L 857,148 Z"/>
+
+        <!-- New Guinea -->
+        <path class="continent" d="M 840,280 L 870,275 L 900,278 L 910,288 L 900,298 L 870,300 L 845,295 L 838,288 Z"/>
+
+        <!-- UK / Western Europe -->
+        <path class="continent fertile" d="M 240,108 L 250,100 L 258,105 L 260,118 L 255,128 L 248,130 L 242,122 Z"/>
+
+        <!-- ── AXIS LINES ── -->
+        <!-- Eurasia East-West axis -->
+        <line class="axis-ew" x1="130" y1="165" x2="830" y2="178"/>
+        <!-- Americas North-South axis -->
+        <line class="axis-ns" x1="168" y1="80" x2="195" y2="380"/>
+        <!-- Africa North-South axis -->
+        <line class="axis-ns" x1="400" y1="210" x2="440" y2="375"/>
+
+        <!-- Axis labels -->
+        <text x="480" y="195" font-family="Noto Sans SC, sans-serif" font-size="7" fill="#c4624a" text-anchor="middle" letter-spacing="1" opacity="0.7">东西轴线 →（利于传播）</text>
+        <text x="152" y="235" font-family="Noto Sans SC, sans-serif" font-size="6" fill="#d4b060" text-anchor="end" letter-spacing="0.5" opacity="0.6" transform="rotate(-82,152,235)">南北轴线 ↑（阻碍传播）</text>
+        <text x="445" y="300" font-family="Noto Sans SC, sans-serif" font-size="6" fill="#d4b060" text-anchor="start" letter-spacing="0.5" opacity="0.6" transform="rotate(-80,445,300)">南北轴线 ↑（阻碍传播）</text>
+
+        <!-- ── MARKERS ── -->
+        <!-- Fertile Crescent -->
+        <g class="map-marker" data-map="fertile">
+          <circle class="pulse anim" cx="380" cy="165" r="5"/>
+          <circle class="dot" cx="380" cy="165" r="5"/>
+          <text class="m-label" x="380" y="152" text-anchor="middle">新月沃地</text>
+        </g>
+
+        <!-- China -->
+        <g class="map-marker" data-map="china">
+          <circle class="pulse" cx="780" cy="180" r="5"/>
+          <circle class="dot" cx="780" cy="180" r="5"/>
+          <text class="m-label" x="780" y="170" text-anchor="middle">中国</text>
+        </g>
+
+        <!-- Japan -->
+        <g class="map-marker" data-map="japan">
+          <circle class="pulse" cx="867" cy="148" r="5"/>
+          <circle class="dot" cx="867" cy="148" r="5"/>
+          <text class="m-label" x="895" y="150" text-anchor="start">日本</text>
+        </g>
+
+        <!-- Western Europe -->
+        <g class="map-marker" data-map="europe">
+          <circle class="pulse" cx="250" cy="118" r="5"/>
+          <circle class="dot" cx="250" cy="118" r="5"/>
+          <text class="m-label" x="250" y="105" text-anchor="middle">西欧</text>
+        </g>
+
+        <!-- Sub-Saharan Africa -->
+        <g class="map-marker" data-map="africa">
+          <circle class="pulse" cx="420" cy="310" r="5"/>
+          <circle class="dot" cx="420" cy="310" r="5"/>
+          <text class="m-label" x="440" y="308" text-anchor="start">撒哈拉以南非洲</text>
+        </g>
+
+        <!-- Australia -->
+        <g class="map-marker" data-map="australia">
+          <circle class="pulse" cx="825" cy="355" r="5"/>
+          <circle class="dot" cx="825" cy="355" r="5"/>
+          <text class="m-label" x="825" y="345" text-anchor="middle">澳大利亚</text>
+        </g>
+
+        <!-- Mesoamerica (Aztec) -->
+        <g class="map-marker" data-map="aztec">
+          <circle class="pulse" cx="160" cy="218" r="5"/>
+          <circle class="dot" cx="160" cy="218" r="5"/>
+          <text class="m-label" x="138" y="222" text-anchor="end">阿兹特克</text>
+        </g>
+
+        <!-- Inca Empire -->
+        <g class="map-marker" data-map="inca">
+          <circle class="pulse" cx="200" cy="340" r="5"/>
+          <circle class="dot" cx="200" cy="340" r="5"/>
+          <text class="m-label" x="178" y="345" text-anchor="end">印加帝国</text>
+        </g>
+
+        <!-- New Guinea -->
+        <g class="map-marker" data-map="newguinea">
+          <circle class="pulse" cx="875" cy="288" r="5"/>
+          <circle class="dot" cx="875" cy="288" r="5"/>
+          <text class="m-label" x="875" y="278" text-anchor="middle">新几内亚</text>
+        </g>
+
+        <!-- North America -->
+        <g class="map-marker" data-map="namerica">
+          <circle class="pulse" cx="130" cy="120" r="5"/>
+          <circle class="dot" cx="130" cy="120" r="5"/>
+          <text class="m-label" x="130" y="110" text-anchor="middle">北美原住民</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="map-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--terra-light)"></div>关键地理位置（可点击）</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--gold-light)"></div>高亮：已选中</div>
+      <div class="legend-item"><svg width="24" height="10"><line x1="0" y1="5" x2="24" y2="5" stroke="#c4624a" stroke-width="1.5" stroke-dasharray="4 2"/></svg>欧亚东西轴线</div>
+      <div class="legend-item"><svg width="24" height="10"><line x1="0" y1="5" x2="24" y2="5" stroke="#d4b060" stroke-width="1.2" stroke-dasharray="3 2"/></svg>美洲/非洲南北轴线</div>
+    </div>
+
+    <div class="map-info" id="mapInfo">
+      <div class="info-placeholder">点击地图上的标记点，查看该地区在文明发展中的角色</div>
+    </div>
+  </div>
+</section>
+
 <!-- UNORTHODOX -->
-<section class="unorthodox" id="unorthodox" style="background: var(--bg);">
+<section class="section-counter" id="unorthodox" style="background: var(--bg);">
   <div class="container">
     <div class="chapter-mark">Conventions Challenged</div>
     <h2>这本书<span class="accent">摧毁了</span>什么常识</h2>
-    <p>戴蒙德不是温和地修正主流观点，而是用一整套证据体系，把西方读者内心深处的几个信仰连根拔起。</p>
+    <p>戴蒙德不是温和地修正主流观点，而是用一整套证据体系，把西方读者内心深处的几个信仰连根拔起。<br><span style="font-size:0.75rem;color:var(--ink-faint);letter-spacing:0.08em;">点击卡片翻转，高亮戴蒙德的洞见</span></p>
 
     <div class="counter-list">
-      <div class="counter-item reveal">
-        <div class="wrong">
-          <div class="label">❌ 常识：人种决定论</div>
-          <p>欧洲人更聪明、更勤劳、更有创造力，白人或高加索人天生具有进化的优越性。</p>
-        </div>
-        <div class="right">
-          <div class="label">✓ 戴蒙德</div>
-          <p>各族群之间没有根本的智力差异。历史命运来自<strong>地理和环境的偶然</strong>，而非生物禀赋。澳大利亚土著在四万年前就抵达澳洲，脑容量甚至超过现代欧洲人。</p>
-        </div>
-      </div>
-      <div class="counter-item reveal reveal-delay-1">
-        <div class="wrong">
-          <div class="label">❌ 常识：文化决定论</div>
-          <p>西方文明代表了普世价值的高点，其他文化因为价值观、宗教或制度的"落后"而落后。</p>
-        </div>
-        <div class="right">
-          <div class="label">✓ 戴蒙德</div>
-          <p>所谓"先进"文化不过是占据了更好的地理起跑线。新月沃地（中东）因地理优势率先发展农业，进而产生文明集群效应，与道德或文化无关。</p>
+      <div class="counter-item reveal" onclick="this.classList.toggle('flipped')">
+        <div class="counter-inner">
+          <div class="wrong">
+            <div class="label">&#10060; 常识：人种决定论</div>
+            <p>欧洲人更聪明、更勤劳、更有创造力，白人或高加索人天生具有进化的优越性。</p>
+          </div>
+          <div class="right">
+            <div class="label">&#10003; 戴蒙德</div>
+            <p>各族群之间没有根本的智力差异。历史命运来自<strong>地理和环境的偶然</strong>，而非生物禀赋。澳大利亚土著在四万年前就抵达澳洲，脑容量甚至超过现代欧洲人。</p>
+          </div>
+          <div class="flip-hint">&#x21bb; 点击翻转</div>
         </div>
       </div>
-      <div class="counter-item reveal reveal-delay-2">
-        <div class="wrong">
-          <div class="label">❌ 常识：气候决定论</div>
-          <p>热带地区因气候温和、资源丰富而更适宜发展文明；温带地区因需要御寒而发展出更强的技术。</p>
-        </div>
-        <div class="right">
-          <div class="label">✓ 戴蒙德</div>
-          <p>恰恰相反——<strong>亚欧大陆温带地区的地理条件</strong>（可驯化的动植物种类丰富、大陆轴线东西走向利于技术传播）才是文明发展的关键。热带雨林和沙漠反而是障碍。</p>
+      <div class="counter-item reveal reveal-delay-1" onclick="this.classList.toggle('flipped')">
+        <div class="counter-inner">
+          <div class="wrong">
+            <div class="label">&#10060; 常识：文化决定论</div>
+            <p>西方文明代表了普世价值的高点，其他文化因为价值观、宗教或制度的"落后"而落后。</p>
+          </div>
+          <div class="right">
+            <div class="label">&#10003; 戴蒙德</div>
+            <p>所谓"先进"文化不过是占据了更好的地理起跑线。新月沃地（中东）因地理优势率先发展农业，进而产生文明集群效应，与道德或文化无关。</p>
+          </div>
+          <div class="flip-hint">&#x21bb; 点击翻转</div>
         </div>
       </div>
-      <div class="counter-item reveal reveal-delay-3">
-        <div class="wrong">
-          <div class="label">❌ 常识：疾病是征服的副产品</div>
-          <p>欧洲人用枪炮征服了原住民，疾病是附带伤害。</p>
+      <div class="counter-item reveal reveal-delay-2" onclick="this.classList.toggle('flipped')">
+        <div class="counter-inner">
+          <div class="wrong">
+            <div class="label">&#10060; 常识：气候决定论</div>
+            <p>热带地区因气候温和、资源丰富而更适宜发展文明；温带地区因需要御寒而发展出更强的技术。</p>
+          </div>
+          <div class="right">
+            <div class="label">&#10003; 戴蒙德</div>
+            <p>恰恰相反——<strong>亚欧大陆温带地区的地理条件</strong>（可驯化的动植物种类丰富、大陆轴线东西走向利于技术传播）才是文明发展的关键。热带雨林和沙漠反而是障碍。</p>
+          </div>
+          <div class="flip-hint">&#x21bb; 点击翻转</div>
         </div>
-        <div class="right">
-          <div class="label">✓ 戴蒙德</div>
-          <p><strong>病菌才是征服的核心武器</strong>。天花、麻疹、流感等传染病杀死了90%以上的美洲原住民，枪炮只是收拾残局。病菌来源于人类驯化动物，人类过早与动物共生导致免疫演化。</p>
+      </div>
+      <div class="counter-item reveal reveal-delay-3" onclick="this.classList.toggle('flipped')">
+        <div class="counter-inner">
+          <div class="wrong">
+            <div class="label">&#10060; 常识：疾病是征服的副产品</div>
+            <p>欧洲人用枪炮征服了原住民，疾病是附带伤害。</p>
+          </div>
+          <div class="right">
+            <div class="label">&#10003; 戴蒙德</div>
+            <p><strong>病菌才是征服的核心武器</strong>。天花、麻疹、流感等传染病杀死了90%以上的美洲原住民，枪炮只是收拾残局。病菌来源于人类驯化动物，人类过早与动物共生导致免疫演化。</p>
+          </div>
+          <div class="flip-hint">&#x21bb; 点击翻转</div>
         </div>
       </div>
     </div>
@@ -858,7 +1605,7 @@ footer {
 </section>
 
 <!-- INSIGHTS -->
-<section style="background: var(--paper);">
+<section id="insights" style="background: var(--paper);">
   <div class="container">
     <div class="chapter-mark">Intriguing Insights</div>
     <h2>那些<span class="accent">令人不安</span>的洞察</h2>
@@ -940,11 +1687,15 @@ footer {
     <p>从新几内亚的鸟蛋到中国造纸术，从西班牙征服者到亚欧大陆的东西轴线——戴蒙德织就了一张跨越13000年的人类文明网络。</p>
 
     <div class="timeline">
-      <div class="timeline-item reveal">
+      <div class="timeline-item reveal" onclick="toggleTimeline(this)">
         <div class="year">Part I · Chapters 1–4</div>
         <h3>问题与框架：历史的实验室</h3>
-        <p>从亚力（一个新几内亚政治领袖）的问题开始，戴蒙德提出核心问题：为什么是欧亚人发明了枪炮而不是反过来？</p>
-        <p>他建立分析框架：竞争性观察法，剔除文化决定论，找出历史多样性的真正原因。</p>
+        <p class="tl-summary">从亚力（一个新几内亚政治领袖）的问题开始，戴蒙德提出核心问题：为什么是欧亚人发明了枪炮而不是反过来？</p>
+        <div class="tl-detail">
+          <p>他建立分析框架：竞争性观察法，剔除文化决定论，找出历史多样性的真正原因。</p>
+          <p>这一部分为后续分析奠定方法论基础——用"自然实验"的方式比较不同大陆、不同岛屿上的文明发展路径，找出真正起作用的变量。</p>
+        </div>
+        <div class="tl-toggle"><span class="toggle-arrow">&#9660;</span> 展开/收起</div>
         <div class="keywords">
           <span class="kw">雅坎人</span>
           <span class="kw">历史实验室</span>
@@ -952,11 +1703,15 @@ footer {
         </div>
       </div>
 
-      <div class="timeline-item reveal reveal-delay-1">
+      <div class="timeline-item reveal reveal-delay-1" onclick="toggleTimeline(this)">
         <div class="year">Part II · Chapters 5–10</div>
         <h3>粮食生产：历史的叉路口</h3>
-        <p>这是全书最核心的部分。戴蒙德论证粮食生产（农业+畜牧业）不是聪明人发明的，而是由地理条件决定的——新月沃地拥有最多可驯化的野生植物和动物品种。</p>
-        <p>关键证据：世界上只有少数几个地区独立发展出了粮食生产，其他地区都是从这些中心传播而来。</p>
+        <p class="tl-summary">这是全书最核心的部分。戴蒙德论证粮食生产（农业+畜牧业）不是聪明人发明的，而是由地理条件决定的。</p>
+        <div class="tl-detail">
+          <p>新月沃地拥有最多可驯化的野生植物和动物品种。关键证据：世界上只有少数几个地区独立发展出了粮食生产，其他地区都是从这些中心传播而来。</p>
+          <p>戴蒙德列出了全球14种大型驯化动物，其中13种原产于欧亚大陆。这不是巧合，而是生物地理学的必然结果。</p>
+        </div>
+        <div class="tl-toggle"><span class="toggle-arrow">&#9660;</span> 展开/收起</div>
         <div class="keywords">
           <span class="kw">新月沃地</span>
           <span class="kw">可驯化植物</span>
@@ -966,11 +1721,16 @@ footer {
         </div>
       </div>
 
-      <div class="timeline-item reveal reveal-delay-2">
+      <div class="timeline-item reveal reveal-delay-2" onclick="toggleTimeline(this)">
         <div class="year">Part III · Chapters 11–14</div>
         <h3>传播与移动：地理的枷锁</h3>
-        <p>大陆轴线理论：欧亚大陆的东西轴向让作物、技术可以横向传播（相似纬度气候相近）。非洲和美洲的南北轴线则严重阻碍了传播。</p>
-        <p>澳大利亚土著虽然早在4万年前就到达澳洲，但因地理隔离，始终无法发展出农业和金属技术——不是因为他们不聪明。</p>
+        <p class="tl-summary">大陆轴线理论：欧亚大陆的东西轴向让作物、技术可以横向传播（相似纬度气候相近）。</p>
+        <div class="tl-detail">
+          <p>非洲和美洲的南北轴线则严重阻碍了传播。</p>
+          <p>澳大利亚土著虽然早在4万年前就到达澳洲，但因地理隔离，始终无法发展出农业和金属技术——不是因为他们不聪明。</p>
+          <p>这一部分也是全书最具原创性的理论贡献：大陆轴线的方向直接决定了技术传播的速度和范围。</p>
+        </div>
+        <div class="tl-toggle"><span class="toggle-arrow">&#9660;</span> 展开/收起</div>
         <div class="keywords">
           <span class="kw">大陆轴线</span>
           <span class="kw">纬向传播</span>
@@ -979,13 +1739,17 @@ footer {
         </div>
       </div>
 
-      <div class="timeline-item reveal reveal-delay-3">
+      <div class="timeline-item reveal reveal-delay-3" onclick="toggleTimeline(this)">
         <div class="year">Part IV · Chapters 15–19</div>
         <h3>征服的武器：病菌、钢铁与政治</h3>
-        <p>全书最震撼的部分。征服依赖三大优势：</p>
-        <p>① <strong>传染病</strong>——天花、麻疹、流感来自驯化动物，在密集人口中演化。美洲原住民对此毫无免疫，90%的人口死于疾病。</p>
-        <p>② <strong>钢铁技术</strong>——来自农业盈余支撑的专职铁匠。</p>
-        <p>③ <strong>政治组织</strong>——集中国家 vs 部落社会，前者可以动员大规模军队、税收和后勤。</p>
+        <p class="tl-summary">全书最震撼的部分。征服依赖三大优势：</p>
+        <div class="tl-detail">
+          <p>① <strong>传染病</strong>——天花、麻疹、流感来自驯化动物，在密集人口中演化。美洲原住民对此毫无免疫，90%的人口死于疾病。</p>
+          <p>② <strong>钢铁技术</strong>——来自农业盈余支撑的专职铁匠。</p>
+          <p>③ <strong>政治组织</strong>——集中国家 vs 部落社会，前者可以动员大规模军队、税收和后勤。</p>
+          <p>皮萨罗仅用168人就活捉了印加帝国皇帝——靠的不是勇气，而是天花已经摧毁了帝国的抵抗能力。</p>
+        </div>
+        <div class="tl-toggle"><span class="toggle-arrow">&#9660;</span> 展开/收起</div>
         <div class="keywords">
           <span class="kw">天花</span>
           <span class="kw">传染病</span>
@@ -996,11 +1760,15 @@ footer {
         </div>
       </div>
 
-      <div class="timeline-item reveal">
+      <div class="timeline-item reveal" onclick="toggleTimeline(this)">
         <div class="year">Part V · Chapters 20–？？</div>
         <h3>中国与文明的地理宿命</h3>
-        <p>戴蒙德用整整一章分析中国：中国的地理条件（海岸线、大河流域、统一政权）使其在15世纪之前一直是世界技术领导者。但郑和下西洋之后，明朝主动关闭了对外扩张的大门——这是一个政治决策，而非地理宿命。</p>
-        <p>这一点与全书"地理决定论"形成张力，也是书中最具争议性的讨论之一。</p>
+        <p class="tl-summary">戴蒙德用整整一章分析中国：中国的地理条件使其在15世纪之前一直是世界技术领导者。</p>
+        <div class="tl-detail">
+          <p>中国的地理条件（海岸线、大河流域、统一政权）使其在15世纪之前一直是世界技术领导者。但郑和下西洋之后，明朝主动关闭了对外扩张的大门——这是一个政治决策，而非地理宿命。</p>
+          <p>这一点与全书"地理决定论"形成张力，也是书中最具争议性的讨论之一。它暗示地理只是起跑线，政治选择同样可以改写命运。</p>
+        </div>
+        <div class="tl-toggle"><span class="toggle-arrow">&#9660;</span> 展开/收起</div>
         <div class="keywords">
           <span class="kw">郑和</span>
           <span class="kw">明朝海禁</span>
@@ -1018,49 +1786,59 @@ footer {
     <div class="chapter-mark" style="color: var(--gold);">Golden Quotes</div>
     <h2>金句摘录</h2>
     <div class="divider"></div>
+    <p style="color: rgba(200,180,150,0.5); font-size: 0.75rem; letter-spacing: 0.08em; margin-top: 0.5rem;">点击金句卡片可复制到剪贴板</p>
 
     <div class="quotes-grid">
-      <div class="quote-card reveal">
+      <div class="quote-card reveal" onclick="copyQuote(this)">
+        <span class="copy-hint">点击复制</span>
         <blockquote>不同民族的历史遵循不同的道路前进，其原因不是民族自身的差异，而是民族的环境的差异。</blockquote>
         <div class="quote-src">— 戴蒙德，核心论点</div>
         <div class="quote-ch">全书主题，一句话概括</div>
       </div>
-      <div class="quote-card reveal reveal-delay-1">
+      <div class="quote-card reveal reveal-delay-1" onclick="copyQuote(this)">
+        <span class="copy-hint">点击复制</span>
         <blockquote>人类各族群间的不平等，不是能力的不平等，而是机会的不平等。</blockquote>
         <div class="quote-src">— 戴蒙德，第三章</div>
         <div class="quote-ch">直接回应种族主义的假设前提</div>
       </div>
-      <div class="quote-card reveal">
+      <div class="quote-card reveal" onclick="copyQuote(this)">
+        <span class="copy-hint">点击复制</span>
         <blockquote>新月沃地的野生植物群是世界上其他地区无法匹敌的……这种优势是累积了数百万年的地质和生物演化的结果，与任何民族的智慧或勤劳无关。</blockquote>
         <div class="quote-src">— 戴蒙德，第五章</div>
         <div class="quote-ch">地理偶然性的核心论据</div>
       </div>
-      <div class="quote-card reveal reveal-delay-1">
+      <div class="quote-card reveal reveal-delay-1" onclick="copyQuote(this)">
+        <span class="copy-hint">点击复制</span>
         <blockquote>历史上最大规模的种族屠杀，不是发生在战场上，而是发生在天花抵达之后的村落里。</blockquote>
         <div class="quote-src">— 戴蒙德，第十一章</div>
         <div class="quote-ch">病菌作为历史决定性武器的宣言</div>
       </div>
-      <div class="quote-card reveal">
+      <div class="quote-card reveal" onclick="copyQuote(this)">
+        <span class="copy-hint">点击复制</span>
         <blockquote>澳大利亚土著在四万年的隔离中发展出了独特的艺术、精深的环境知识和复杂的社会——但他们没有发展出农业，因为没有可以驯化的动植物。这不是失败，只是不同的道路。</blockquote>
         <div class="quote-src">— 戴蒙德，第七章</div>
         <div class="quote-ch">为"落后"文明正名</div>
       </div>
-      <div class="quote-card reveal reveal-delay-1">
+      <div class="quote-card reveal reveal-delay-1" onclick="copyQuote(this)">
+        <span class="copy-hint">点击复制</span>
         <blockquote>当我看到新几内亚的孩子在丛林中生存，10岁就能建造房屋、识别几百种植物和动物、制作工具和武器——我知道所谓"文明人"的优越感是多么荒谬。</blockquote>
         <div class="quote-src">— 戴蒙德，序言</div>
         <div class="quote-ch">全书最温情的段落之一</div>
       </div>
-      <div class="quote-card reveal">
+      <div class="quote-card reveal" onclick="copyQuote(this)">
+        <span class="copy-hint">点击复制</span>
         <blockquote>皮萨罗活捉阿塔瓦尔帕，不是西班牙人的胜利，而是天花病毒的胜利。</blockquote>
         <div class="quote-src">— 戴蒙德，第十一章</div>
         <div class="quote-ch">以最具体案例击中常识</div>
       </div>
-      <div class="quote-card reveal reveal-delay-1">
+      <div class="quote-card reveal reveal-delay-1" onclick="copyQuote(this)">
+        <span class="copy-hint">点击复制</span>
         <blockquote>从长远来看，农业文明对非农业文明具有压倒性的优势，这种优势从公元前8500年左右开始，一直持续到今天。</blockquote>
         <div class="quote-src">— 戴蒙德，第五章</div>
         <div class="quote-ch">1.1万年维度上的历史判断</div>
       </div>
-      <div class="quote-card reveal">
+      <div class="quote-card reveal" onclick="copyQuote(this)">
+        <span class="copy-hint">点击复制</span>
         <blockquote>历史的岔路口不是由英雄人物决定的，而是由可驯化的植物种类和可传播的纬度带决定的。</blockquote>
         <div class="quote-src">— 戴蒙德，第十章</div>
         <div class="quote-ch">对伟人史观的隐性批判</div>
@@ -1070,35 +1848,35 @@ footer {
 </section>
 
 <!-- CLOSING -->
-<section class="section-closing">
+<section class="section-closing" id="closing">
   <div class="container">
     <div class="chapter-mark" style="color: var(--gold); justify-content: center;">Why This Book Matters</div>
     <h2>读完这本书<br>你的历史观会重置</h2>
     <p>《枪炮、病菌与钢铁》不是要告诉你"欧洲人有多坏"或"人种决定论有多荒谬"，而是要让你理解：人类历史的不平等，<strong style="color: var(--gold-light);">不是道德问题，而是地理问题</strong>。理解这一点，我们才能真正理解今天的世界。</p>
 
     <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: center; margin-top: 2rem; margin-bottom: 3rem;">
-      <div style="text-align: center;">
-        <div style="font-family: 'Noto Serif SC'; font-size: 2rem; color: var(--gold);">13000</div>
+      <div style="text-align: center;" class="stat-item">
+        <div style="font-family: 'Noto Serif SC'; font-size: 2rem; color: var(--gold);" data-target="13000">0</div>
         <div style="font-size: 0.72rem; color: rgba(200,180,150,0.5); letter-spacing: 0.15em; text-transform: uppercase;">年跨度</div>
       </div>
       <div style="width: 1px; background: rgba(160,120,48,0.3);"></div>
-      <div style="text-align: center;">
-        <div style="font-family: 'Noto Serif SC'; font-size: 2rem; color: var(--gold);">5</div>
+      <div style="text-align: center;" class="stat-item">
+        <div style="font-family: 'Noto Serif SC'; font-size: 2rem; color: var(--gold);" data-target="5">0</div>
         <div style="font-size: 0.72rem; color: rgba(200,180,150,0.5); letter-spacing: 0.15em; text-transform: uppercase;">大陆比较</div>
       </div>
       <div style="width: 1px; background: rgba(160,120,48,0.3);"></div>
-      <div style="text-align: center;">
-        <div style="font-family: 'Noto Serif SC'; font-size: 2rem; color: var(--gold);">19</div>
+      <div style="text-align: center;" class="stat-item">
+        <div style="font-family: 'Noto Serif SC'; font-size: 2rem; color: var(--gold);" data-target="19">0</div>
         <div style="font-size: 0.72rem; color: rgba(200,180,150,0.5); letter-spacing: 0.15em; text-transform: uppercase;">章节</div>
       </div>
       <div style="width: 1px; background: rgba(160,120,48,0.3);"></div>
-      <div style="text-align: center;">
-        <div style="font-family: 'Noto Serif SC'; font-size: 2rem; color: var(--gold);">1997</div>
+      <div style="text-align: center;" class="stat-item">
+        <div style="font-family: 'Noto Serif SC'; font-size: 2rem; color: var(--gold);" data-target="1997">0</div>
         <div style="font-size: 0.72rem; color: rgba(200,180,150,0.5); letter-spacing: 0.15em; text-transform: uppercase;">首次出版</div>
       </div>
     </div>
 
-    <a href="#question" class="cta-box">↑ 回到开头，重读核心问题</a>
+    <a href="#question" class="cta-box">&uarr; 回到开头，重读核心问题</a>
   </div>
 </section>
 
@@ -1107,8 +1885,32 @@ footer {
   <div style="margin-top: 0.3rem;">Generated for deep reading · 2026</div>
 </footer>
 
+<!-- BACK TO TOP -->
+<button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">&uarr;</button>
+
 <script>
-  // Scroll reveal
+(function() {
+  // ── PROGRESS BAR + READING PCT ──
+  const progressBar = document.getElementById('progressBar');
+  const readingPct = document.getElementById('readingPct');
+  function updateProgress() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = Math.min(Math.round((scrollTop / docHeight) * 100), 100);
+    progressBar.style.width = pct + '%';
+    readingPct.textContent = pct + '%';
+    readingPct.classList.toggle('active', pct > 10);
+  }
+  window.addEventListener('scroll', updateProgress, { passive: true });
+
+  // ── BACK TO TOP ──
+  const backToTop = document.getElementById('backToTop');
+  function updateBackToTop() {
+    backToTop.classList.toggle('visible', window.scrollY > 600);
+  }
+  window.addEventListener('scroll', updateBackToTop, { passive: true });
+
+  // ── SCROLL REVEAL ──
   const reveals = document.querySelectorAll('.reveal');
   const obs = new IntersectionObserver((entries) => {
     entries.forEach(e => {
@@ -1120,13 +1922,295 @@ footer {
   }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
   reveals.forEach(el => obs.observe(el));
 
-  // Nav background on scroll
+  // ── NAV BACKGROUND ──
   const nav = document.querySelector('nav');
   window.addEventListener('scroll', () => {
-    nav.style.background = window.scrollY > 60
-      ? 'rgba(245,240,232,0.98)'
-      : 'rgba(245,240,232,0.92)';
+    const isDark = document.documentElement.classList.contains('dark');
+    if (isDark) {
+      nav.style.background = window.scrollY > 60
+        ? 'rgba(26,21,16,0.98)'
+        : 'rgba(26,21,16,0.92)';
+    } else {
+      nav.style.background = window.scrollY > 60
+        ? 'rgba(245,240,232,0.98)'
+        : 'rgba(245,240,232,0.92)';
+    }
   }, { passive: true });
+
+  // ── DARK MODE ──
+  const themeToggle = document.getElementById('themeToggle');
+  const savedTheme = localStorage.getItem('ggs-theme');
+  if (savedTheme === 'dark') {
+    document.documentElement.classList.add('dark');
+    themeToggle.innerHTML = '&#9728;';
+  }
+  themeToggle.addEventListener('click', function() {
+    document.documentElement.classList.toggle('dark');
+    const isDark = document.documentElement.classList.contains('dark');
+    this.innerHTML = isDark ? '&#9728;' : '&#9790;';
+    localStorage.setItem('ggs-theme', isDark ? 'dark' : 'light');
+  });
+
+  // ── READING PANEL ──
+  const readingToggle = document.getElementById('readingToggle');
+  const readingPanel = document.getElementById('readingPanel');
+  readingToggle.addEventListener('click', function() {
+    readingPanel.classList.toggle('open');
+  });
+
+  // Close panel on outside click
+  document.addEventListener('click', function(e) {
+    if (!readingPanel.contains(e.target) && !readingToggle.contains(e.target)) {
+      readingPanel.classList.remove('open');
+    }
+  });
+
+  // Reading checkboxes - persist
+  const checks = document.querySelectorAll('.reading-check input[type="checkbox"]');
+  const panelBarFill = document.getElementById('panelBarFill');
+
+  function loadReadingState() {
+    const state = JSON.parse(localStorage.getItem('ggs-reading') || '{}');
+    checks.forEach(cb => {
+      const key = cb.dataset.section;
+      cb.checked = !!state[key];
+    });
+    updateReadingBar();
+  }
+
+  function updateReadingBar() {
+    const total = checks.length;
+    const checked = document.querySelectorAll('.reading-check input:checked').length;
+    const pct = Math.round((checked / total) * 100);
+    panelBarFill.style.width = pct + '%';
+  }
+
+  checks.forEach(cb => {
+    cb.addEventListener('change', function() {
+      const state = JSON.parse(localStorage.getItem('ggs-reading') || '{}');
+      state[this.dataset.section] = this.checked;
+      localStorage.setItem('ggs-reading', JSON.stringify(state));
+      updateReadingBar();
+    });
+  });
+
+  loadReadingState();
+
+  // ── TIMELINE TOGGLE ──
+  window.toggleTimeline = function(el) {
+    el.classList.toggle('expanded');
+  };
+
+  // ── FLOW NODE INTERACTION ──
+  const flowData = [
+    { title: '新月沃地', body: '位于今天的中东地区，拥有世界上最丰富的可驯化野生植物（小麦、大麦、豌豆等）和大型哺乳动物（山羊、绵羊、牛等）。这是文明诞生的地理摇篮。' },
+    { title: '粮食盈余', body: '农业产生的剩余粮食养活了非农民阶层：工匠、士兵、祭司、官僚。人口密度迅速增长，定居点变为城镇，城镇变为城市。' },
+    { title: '技术爆发', body: '专职工匠有时间和动力发明新技术——冶金术、文字、轮子、航海技术。知识可以跨代积累，形成正反馈循环。' },
+    { title: '病菌演化', body: '密集人口与驯化动物长期共处，成为传染病（天花、麻疹、流感、肺结核）的孵化器。存活下来的人获得了免疫力——这是一种残酷的"优势"。' },
+    { title: '征服帝国', body: '枪炮（军事技术）、钢铁（工业基础）、病菌（生物武器）、政治组织（国家动员能力）——四者叠加形成压倒性的征服优势。' }
+  ];
+
+  // ── WORLD MAP INTERACTION ──
+  const mapData = {
+    fertile: {
+      title: '新月沃地 — 文明的摇篮',
+      body: '位于今天的中东地区（伊拉克、叙利亚、黎巴嫩、以色列、约旦一带），拥有世界上最丰富的可驯化野生植物：小麦、大麦、豌豆、扁豆、亚麻，以及四种大型驯化动物：山羊、绵羊、猪、牛。这种"地理彩票"使得这里在公元前8500年率先发展出农业，成为人类文明的起点。',
+      tags: ['农业起源地', '可驯化植物最多', '公元前8500年']
+    },
+    china: {
+      title: '中国 — 15世纪前的技术霸主',
+      body: '中国拥有广袤的温带土地、黄河长江两大流域、丰富的可驯化动植物。15世纪前一直是世界技术领导者：造纸、印刷、火药、指南针。但郑和之后明朝海禁，主动退出全球竞争——证明地理只是起跑线，政治决策同样可以改写命运。',
+      tags: ['统一政权', '郑和下西洋', '明朝海禁']
+    },
+    japan: {
+      title: '日本 — 地理隔离的幸运儿',
+      body: '日本靠近中国大陆，可以获取稻作农业和金属技术；又足够隔离（海洋屏障），避免了被反复征服。这种"恰到好处的距离"让日本在农业时代独立发展出高度文明。相比之下，台湾和菲律宾因缺乏可驯化植物而长期停留在狩猎采集阶段。',
+      tags: ['恰到好处的隔离', '稻作农业', '技术输入']
+    },
+    europe: {
+      title: '西欧 — 意外继承的征服者',
+      body: '西欧并非文明的原创者——农业、文字、冶金术都源自新月沃地。但得益于欧亚大陆的东西轴线，这些技术可以沿着相似纬度向西传播。欧洲人最终继承了新月沃地的农业遗产、驯化动物带来的免疫优势，以及来自中国的关键发明（火药、指南针），成为了16世纪的征服者。',
+      tags: ['技术继承者', '东西轴线受益', '免疫优势']
+    },
+    africa: {
+      title: '撒哈拉以南非洲 — 南北轴线的牺牲品',
+      body: '非洲的南北轴线严重阻碍了技术传播：地中海沿岸的农业技术无法穿越撒哈拉沙漠到达西非；热带雨林进一步阻隔了南北交流。缺乏可驯化的本地大型哺乳动物（斑马、河马都无法驯化），加上疟疾等热带疾病，使得非洲在文明竞赛中处于不利地位——不是因为人的差异，而是地理的限制。',
+      tags: ['南北轴线', '撒哈拉屏障', '缺乏驯化动物']
+    },
+    australia: {
+      title: '澳大利亚 — 四万年前的先锋，农业的死角',
+      body: '四万年前人类就已抵达澳大利亚，比欧洲人到达美洲还早了三万多年。但澳大利亚没有一种可驯化的大型哺乳动物，也没有适合栽培的野生植物。这片大陆的地理条件锁死了农业的可能性。澳大利亚土著发展出了独特的文化、艺术和社会组织，但没有粮食生产就无法进入文明的下一阶段。',
+      tags: ['四万年历史', '零驯化动物', '地理锁死']
+    },
+    aztec: {
+      title: '阿兹特克 — 被天花摧毁的帝国',
+      body: '中美洲确实独立发展出了农业（玉米、南瓜、豆类），但缺乏大型驯化动物（只有火鸡和狗），因此没有演化出对传染病的免疫力。1519年科尔特斯抵达时，天花病毒比西班牙人的剑更致命——在阿兹特克帝国引起大规模瘟疫，瓦解了社会秩序。这不是军事征服，而是生物学悲剧。',
+      tags: ['玉米农业', '天花毁灭', '零免疫']
+    },
+    inca: {
+      title: '印加帝国 — 168人击败8万人的真相',
+      body: '印加帝国是美洲最大、组织最完善的文明，拥有8万大军。但皮萨罗仅用168名西班牙士兵就活捉了印加皇帝阿塔瓦尔帕。秘密在于：天花早已在西班牙人到来之前杀死了前任皇帝和大量军队，帝国正处于内战之中。美洲南北轴线也严重阻碍了技术传播——轮子在墨西哥发明却从未传到秘鲁。',
+      tags: ['皮萨罗', '天花先行', '南北轴线阻碍']
+    },
+    newguinea: {
+      title: '新几内亚 — 亚力之问的起点',
+      body: '这本书的起点就是新几内亚政治领袖亚力向戴蒙德提出的那个问题："为什么是你们白人制造了这么多的货物并将它运到新几内亚来，而我们黑人却几乎没有属于自己的货物？"新几内亚人拥有极强的生存智慧，但他们的岛屿缺乏可驯化的大型动物和适合大面积种植的作物，地理条件决定了他们无法发展出农业文明。',
+      tags: ['亚力之问', '全书起点', '生存智慧']
+    },
+    namerica: {
+      title: '北美原住民 — 被病菌征服的大陆',
+      body: '北美洲原本有丰富的大型哺乳动物（马、骆驼、猛犸象），但在约13000年前冰川期末尾被早期人类猎杀殆尽。这意味着当欧洲人到来时，北美原住民既没有可驯化的大型动物，也没有演化出对牲畜传染病的免疫力。欧洲人带来的天花、麻疹、流感杀死了90%以上的北美原住民人口——这是人类历史上最大规模的生物灾难。',
+      tags: ['大型动物灭绝', '90%人口死亡', '病菌征服']
+    }
+  };
+
+  const mapInfo = document.getElementById('mapInfo');
+  document.querySelectorAll('.map-marker').forEach(function(marker) {
+    marker.addEventListener('click', function(e) {
+      e.stopPropagation();
+      const key = this.dataset.map;
+      const data = mapData[key];
+
+      document.querySelectorAll('.map-marker').forEach(function(m) { m.classList.remove('active'); });
+      this.classList.add('active');
+
+      let tagsHtml = '';
+      if (data.tags) {
+        tagsHtml = '<div class="info-tags">' + data.tags.map(function(t) {
+          return '<span class="info-tag">' + t + '</span>';
+        }).join('') + '</div>';
+      }
+
+      mapInfo.innerHTML =
+        '<div class="info-title">' + data.title + '</div>' +
+        '<div class="info-body">' + data.body + '</div>' +
+        tagsHtml;
+    });
+  });
+
+  // Click map background to deselect
+  document.querySelector('.map-wrapper svg').addEventListener('click', function(e) {
+    if (e.target.closest('.map-marker')) return;
+    document.querySelectorAll('.map-marker').forEach(function(m) { m.classList.remove('active'); });
+    mapInfo.innerHTML = '<div class="info-placeholder">点击地图上的标记点，查看该地区在文明发展中的角色</div>';
+  });
+
+  document.querySelectorAll('.flow-node').forEach(node => {
+    node.addEventListener('click', function(e) {
+      e.stopPropagation();
+      const idx = parseInt(this.dataset.flow);
+      const data = flowData[idx];
+
+      document.querySelectorAll('.flow-node').forEach(n => n.classList.remove('active-node'));
+      this.classList.add('active-node');
+
+      document.getElementById('ttTitle').textContent = data.title;
+      document.getElementById('ttBody').textContent = data.body;
+      document.getElementById('flowTooltip').classList.add('visible');
+    });
+  });
+
+  window.closeFlowTooltip = function() {
+    document.getElementById('flowTooltip').classList.remove('visible');
+    document.querySelectorAll('.flow-node').forEach(n => n.classList.remove('active-node'));
+  };
+
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('.flow-node') && !e.target.closest('.flow-tooltip')) {
+      closeFlowTooltip();
+    }
+  });
+
+  // ── QUOTE COPY ──
+  window.copyQuote = function(card) {
+    const text = card.querySelector('blockquote').textContent;
+    const src = card.querySelector('.quote-src').textContent;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text + '\n' + src).then(function() {
+        showToast('已复制到剪贴板');
+        card.classList.add('copied');
+        card.querySelector('.copy-hint').textContent = '已复制!';
+        setTimeout(function() {
+          card.classList.remove('copied');
+          card.querySelector('.copy-hint').textContent = '点击复制';
+        }, 2000);
+      });
+    } else {
+      // Fallback
+      const ta = document.createElement('textarea');
+      ta.value = text + '\n' + src;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('已复制到剪贴板');
+      card.classList.add('copied');
+      card.querySelector('.copy-hint').textContent = '已复制!';
+      setTimeout(function() {
+        card.classList.remove('copied');
+        card.querySelector('.copy-hint').textContent = '点击复制';
+      }, 2000);
+    }
+  };
+
+  // ── TOAST ──
+  let toastTimer;
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() {
+      toast.classList.remove('visible');
+    }, 2000);
+  }
+
+  // ── STAT COUNTER ANIMATION ──
+  const statItems = document.querySelectorAll('.stat-item div[data-target]');
+  const statObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const el = entry.target;
+        const target = parseInt(el.dataset.target);
+        animateCounter(el, target);
+        statObs.unobserve(el);
+      }
+    });
+  }, { threshold: 0.5 });
+
+  statItems.forEach(el => statObs.observe(el));
+
+  function animateCounter(el, target) {
+    const duration = 1500;
+    const start = performance.now();
+    function update(now) {
+      const elapsed = now - start;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.round(target * eased);
+      if (progress < 1) requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+  }
+
+  // ── KEYBOARD SHORTCUTS ──
+  document.addEventListener('keydown', function(e) {
+    // 'd' for dark mode
+    if (e.key === 'd' && !e.ctrlKey && !e.metaKey && !e.target.matches('input,textarea')) {
+      themeToggle.click();
+    }
+    // 't' for reading tracker
+    if (e.key === 't' && !e.ctrlKey && !e.metaKey && !e.target.matches('input,textarea')) {
+      readingToggle.click();
+    }
+    // Escape closes panels
+    if (e.key === 'Escape') {
+      readingPanel.classList.remove('open');
+      closeFlowTooltip();
+    }
+  });
+
+})();
 </script>
 
 </body>
